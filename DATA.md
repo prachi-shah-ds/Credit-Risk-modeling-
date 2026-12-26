@@ -16,10 +16,10 @@ Coverage dates are the first and last observations in the downloaded files, as r
 | DGS10 | 10-year Treasury constant maturity yield | Daily | 1962-01-02 to 2026-12-22 |
 | DGS2 | 2-year Treasury constant maturity yield | Daily | Check after download |
 | UNRATE | Unemployment rate | Monthly | Check after download (from 1948) |
-| DAAA | Moody's Seasoned Aaa corporate bond yield | Daily | Check after download (from 1983) |
-| DBAA | Moody's Seasoned Baa corporate bond yield | Daily | Check after download |
-| AAA | Moody's Seasoned Aaa corporate bond yield | Monthly | Check after download (from 1919) |
-| BAA | Moody's Seasoned Baa corporate bond yield | Monthly | Check after download (from 1919) |
+| DAAA | Moody's Seasoned Aaa corporate bond yield | Daily | 1983-01-03 to 2026-12-23 |
+| DBAA | Moody's Seasoned Baa corporate bond yield | Daily | 1986-01-02 to 2026-12-23 |
+| AAA | Moody's Seasoned Aaa corporate bond yield | Monthly | 1919-01-01 to 2026-11-01 |
+| BAA | Moody's Seasoned Baa corporate bond yield | Monthly | 1919-01-01 to 2026-11-01 |
 
 **Why two sources for spreads.** The ICE BofA series give five rating bands but only about three years of history on FRED. The Moody's series give two rating bands (Aaa and Baa) and cover several decades, including the 2008 and 2020 downturns. The stress test relies on the Moody's series for its long history, and uses the ICE series as a recent check.
 
