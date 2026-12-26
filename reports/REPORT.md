@@ -97,6 +97,8 @@ The same-month coefficient is the largest single term, at 0.297 over the full sa
 
 **Figure 1** (`reports/figures/spreads_over_time.png`) shows the Aaa and Baa spreads against the 20-year Treasury, with NBER recessions shaded. The 1987 to 1993 window is filled by the bridge described in Section 2.
 
+![Figure 1. Moody's Aaa and Baa spreads over the 20-year Treasury, with NBER recessions shaded](reports/figures/spreads_over_time.png)
+
 **Figure 2** (`reports/figures/unemployment_and_slope.png`) shows the unemployment rate and the 10-year minus 2-year slope over the same period.
 
 ### 4.3 Recession episodes
