@@ -142,7 +142,7 @@ A time series is a sequence of observations ordered in time. Most of the project
 
 **p-value.** The probability, under the assumption of no effect, of observing a t-statistic at least as large as the one found. A p-value of 0.019 means that a coefficient this large would arise by chance about 2% of the time if the true effect were zero.
 
-**Confidence interval.** A range that, under repeated sampling, would contain the true coefficient in a stated share of cases. A 90% interval for the mild scenario, from 0.07 to 0.33 pp, expresses the uncertainty of that estimate.
+**Confidence interval.** A range that, under repeated sampling, would contain the true coefficient in a stated share of cases. A 95% interval for the mild scenario, from 0.07 to 0.33 pp, expresses the uncertainty of that estimate.
 
 **HAC (heteroskedasticity and autocorrelation consistent) standard errors.** Ordinary standard errors assume that residuals are independent. Monthly spread changes are not independent: a month of widening tends to be followed by another. HAC standard errors, also called Newey-West standard errors, correct for this serial correlation over a chosen number of lags. The project uses 12 lags for monthly data, matching the length of the cycle of interest, and 24 lags for the distributed-lag model, because levels are more persistent.
 
