@@ -24,6 +24,17 @@ Coverage dates are the first and last observations in the downloaded files, as r
 
 **Why two sources for spreads.** The ICE BofA series give five rating bands but only about three years of history on FRED. The Moody's series give two rating bands (Aaa and Baa) and cover several decades, including the 2008 and 2020 downturns. The stress test relies on the Moody's series for its long history, and uses the ICE series as a recent check.
 
+## Historical default rates (not from FRED)
+
+Used to compare the implied PD in `notebooks/03_expected_loss.py` with realised one-year default experience.
+
+| Quantity | Value | Period | Source |
+|---|---|---|---|
+| Baa average one-year default rate | 0.18% (mean) | 1970 to 2006 | Moody's Special Comment, *Confidence Intervals for Corporate Default Rates* (2006), table of mean one-year default rates by rating |
+| Baa average annual default rate | 0.26% | 1920 to 2023 | Moody's Annual Default Study 2023, as summarised by Capital Advisors Group. Check against the Moody's report before citing in a final write-up. |
+
+The 1970 to 2006 figure is the primary source and is used in the comparison. The 1920 to 2023 figure is a longer-run check. Both are issuer-weighted. Neither is a spread, so they are not affected by the GS20 bridge.
+
 **Retrieval date:** recorded in each run of `src/fetch_fred.py` (see `data/raw/retrieval_log.txt`).
 
 **Terms of use:** FRED data is free for research use. ICE BofA and Moody's data are subject to FRED's redistribution terms, so check the terms on each series page before republishing raw series. The repository stores code, not the raw files.
