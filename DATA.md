@@ -24,6 +24,17 @@ Coverage dates are the first and last observations in the downloaded files, as r
 
 **Why two sources for spreads.** The ICE BofA series give five rating bands but only about three years of history on FRED. The Moody's series give two rating bands (Aaa and Baa) and cover several decades, including the 2008 and 2020 downturns. The stress test relies on the Moody's series for its long history, and uses the ICE series as a recent check.
 
+## Loss given default (not from FRED)
+
+Used in `notebooks/03_expected_loss.py` and `notebooks/04_aaa_extension.py`.
+
+| Quantity | Value | Period | Source |
+|---|---|---|---|
+| Senior unsecured recovery, issuer-weighted | about 38% | 1982 to 2014 | Moody's long-run average, as summarised in lecture notes by Jun Pan (MIT Sloan). |
+| Constant Moody's LGD | 0.624 | 1983 to 2015 | Berndt et al. internet appendix, *Corporate Credit Risk Premia* (NBER w24213), which uses one minus Moody's issuer-weighted senior unsecured recovery rate. |
+
+The scripts use LGD = 0.624. The earlier 45% was a common convention, not a Moody's figure. The NBER figure is the primary source. Because expected loss equals spread times exposure under the implied-PD mapping, changing LGD alters the implied PD and the historical comparison, but not the scenario increases.
+
 ## Historical default rates (not from FRED)
 
 Used to compare the implied PD in `notebooks/03_expected_loss.py` with realised one-year default experience.

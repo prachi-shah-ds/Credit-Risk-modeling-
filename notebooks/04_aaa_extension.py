@@ -9,7 +9,7 @@ Steps
 
 Assumptions
 - Portfolio weights are inputs, not estimates. Change WEIGHTS to test other mixes.
-- LGD is shared by both bands (45%), as in notebooks/03_expected_loss.py.
+- LGD is shared by both bands (0.624), as in notebooks/03_expected_loss.py.
 - Episode ratios for Aaa come from only seven recessions, and Aaa spreads are small, so the
   Aaa ratios are noisy. Read them as indicative.
 - The Aaa mild scenario is not estimated directly: the Aaa distributed-lag response is not
@@ -34,7 +34,7 @@ TABLES.mkdir(parents=True, exist_ok=True)
 LAGS = 12
 UNRATE_SHOCK = 2.0   # percentage points, as in the Baa stress test
 EAD = 100.0
-LGD = 0.45
+LGD = 0.624
 Z_95 = 1.96
 MIN_UNRATE_CHANGE = 0.5   # episodes with a smaller unemployment rise give unstable ratios and are skipped
 WEIGHTS = {"aaa": 0.5, "baa": 0.5}   # portfolio weights, assumption

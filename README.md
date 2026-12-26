@@ -2,7 +2,7 @@
 
 **Question.** How do US corporate bond spreads respond to changes in unemployment, and how large a widening should a downturn scenario assume?
 
-**Status.** Exploratory analysis, two-point stress test, Aaa extension and two-band expected-loss portfolio complete. LGD estimation is not yet started.
+**Status.** Exploratory analysis, two-point stress test, Aaa extension, two-band expected-loss portfolio and LGD set from Moody's recovery data are complete.
 
 ## Data
 
@@ -16,7 +16,7 @@ All data is public and free. Sources and series identifiers are listed in `DATA.
 4. **Distributed-lag levels.** The Baa spread level is regressed on unemployment lags 0 to 12, with Newey-West standard errors using 24 lags. The cumulative response is the sum of the lag coefficients.
 5. **Recession episodes.** For each NBER recession, the spread widening is measured from the month before the recession to the in-recession peak, and divided by the unemployment rise.
 6. **Stress test.** Three scenarios apply a two-point rise in unemployment to the latest Baa spread (`notebooks/02_stress_test.py`).
-7. **Expected loss.** A sample Baa portfolio of notional 100 with LGD 45%. The implied PD is the spread divided by LGD, and expected loss is PD × LGD × EAD (`notebooks/03_expected_loss.py`). Historical Baa one-year default rates are shown alongside for comparison.
+7. **Expected loss.** A sample Baa portfolio of notional 100 with LGD 0.624, Moody's long-run figure. The implied PD is the spread divided by LGD, and expected loss is PD × LGD × EAD (`notebooks/03_expected_loss.py`). Historical Baa one-year default rates are shown alongside for comparison.
 8. **Aaa extension and two-band portfolio.** The Aaa spread is run through the same distributed-lag and episode steps. The Aaa regression response is not significant, so the Aaa mild scenario is the Baa mild change scaled by the ratio of median episode widening (Aaa to Baa). The portfolio is 50% Aaa and 50% Baa, with the weights set as an assumption (`notebooks/04_aaa_extension.py`).
 
 ## Results
@@ -49,14 +49,16 @@ All data is public and free. Sources and series identifiers are listed in `DATA.
 | Moderate | Median episode ratio | +0.77 pp | 1.91 pp |
 | Severe | 2007 episode ratio | +1.42 pp | 2.56 pp |
 
-**Expected loss** per 100 of notional, Baa portfolio, LGD 45%:
+**Expected loss** per 100 of notional, Baa portfolio, LGD 0.624:
 
 | Scenario | Implied PD | Expected loss | Increase over baseline |
 |---|---|---|---|
-| Baseline | 2.53% | 1.14 | — |
-| Mild | 2.97% | 1.34 | +0.20 |
-| Moderate | 4.25% | 1.91 | +0.77 |
-| Severe | 5.69% | 2.56 | +1.42 |
+| Baseline | 1.83% | 1.14 | — |
+| Mild | 2.14% | 1.34 | +0.20 |
+| Moderate | 3.07% | 1.91 | +0.77 |
+| Severe | 4.10% | 2.56 | +1.42 |
+
+The LGD sets the implied PD but not the expected loss. Under this mapping expected loss equals spread times exposure, so the scenario increases hold for any LGD.
 
 **Aaa extension.** The Aaa distributed-lag response to unemployment is not significant in any sample (post-1980 cumulative response −0.007 pp, p = 0.81). Aaa widening is positive in all seven recessions, from 0.08 to 0.21 pp per point of unemployment, with a median of 0.158.
 
@@ -69,7 +71,7 @@ All data is public and free. Sources and series identifiers are listed in `DATA.
 
 The portfolio is 50% Aaa and 50% Baa. The blend softens each scenario because Aaa widens less than Baa.
 
-**Historical comparison.** Moody's mean one-year default rate for Baa issuers was 0.18% over 1970 to 2006, giving an expected loss of 0.081 per 100. The longer 1920 to 2023 rate of 0.26% gives 0.117, but its source needs checking. The implied baseline of 1.14 is about 14 times the 1970 to 2006 figure. Most of the gap is the credit risk premium, not expected defaults. The stress increases are measured against the implied baseline and apply to the spread, so they hold regardless of which default rate is used.
+**Historical comparison.** Moody's mean one-year default rate for Baa issuers was 0.18% over 1970 to 2006, giving an expected loss of 0.112 per 100 at LGD 0.624. The longer 1920 to 2023 rate of 0.26% gives 0.162, but its source needs checking. The implied baseline of 1.14 is about 10 times the 1970 to 2006 figure. Most of the gap is the credit risk premium, not expected defaults. The stress increases are measured against the implied baseline and apply to the spread, so they hold regardless of which default rate is used.
 
 ## Reproduce
 
@@ -107,7 +109,7 @@ reports/        figures and tables
 - The linear response is estimated from history and may understate widening during a crisis.
 - ICE BofA index data covers only about three years under FRED's current terms, so it is not used in the stress test.
 - Moody's and ICE series are subject to FRED redistribution terms; see `DATA.md`.
-- Expected loss uses two rating bands (Aaa and Baa) with assumed 50/50 weights, a fixed 45% LGD, and an implied PD that includes the risk premium. It is an upper bound, not a forecast of defaults.
+- Expected loss uses two rating bands (Aaa and Baa) with assumed 50/50 weights, a fixed LGD of 0.624 from Moody's recovery data, and an implied PD that includes the risk premium. It is an upper bound, not a forecast of defaults.
 - The Aaa mild scenario is derived from the Baa response, not estimated directly, because the Aaa regression is not significant. The Aaa episode ratios come from only seven recessions and are noisy.
 - The 1920 to 2023 default rate comes from a secondary summary of Moody's study and should be checked before citation.
 - The sample period and the stress scenarios are chosen by the analyst and should be read as illustrative.
