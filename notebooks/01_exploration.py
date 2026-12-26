@@ -114,3 +114,60 @@ fit(changes.loc["1976-07-01":], ["d_unrate", "slope_lag"], "Full sample, 1976 on
 # - Compare the pre-1980 and post-1980 coefficients. If they differ widely, the stress
 #   test should not assume one sensitivity for every period.
 # - The pre-1980 sample in Model B is not estimated, because the slope data begins in 1976.
+
+# %% [markdown]
+# ## 4. Level relationship with a distributed lag
+#
+# Section 3 measures same-month co-movement only. Here the Baa spread level is regressed on
+# unemployment at lags 0 to 12 months. The sum of the lag coefficients is the cumulative spread
+# response to a sustained one-point rise in unemployment, which is the quantity the stress test needs.
+#
+# Spread levels are highly persistent, so these estimates are descriptive. Treat the cumulative
+# figure as a central estimate for scenario design, not as a forecast.
+
+# %%
+import numpy as np
+
+LAGS = 12
+lagged = pd.DataFrame({"spread": panel["spread_baa"], "unrate": panel["UNRATE"]})
+for k in range(LAGS + 1):
+    lagged[f"unrate_L{k}"] = panel["UNRATE"].shift(k)
+lagged = lagged.dropna()
+
+
+def cumulative_response(data: pd.DataFrame, label: str) -> None:
+    regressors = [f"unrate_L{k}" for k in range(LAGS + 1)]
+    X = sm.add_constant(data[regressors])
+    res = sm.OLS(data["spread"], X).fit(cov_type="HAC", cov_kwds={"maxlags": 24})
+
+    # Cumulative effect: sum of the lag coefficients, tested with its own standard error
+    weights = np.zeros(len(res.params))
+    for k in range(LAGS + 1):
+        weights[res.params.index.get_loc(f"unrate_L{k}")] = 1.0
+    test = res.t_test(weights)
+    cum = float(np.squeeze(test.effect))
+    se = float(np.squeeze(test.sd))
+    p = float(np.squeeze(test.pvalue))
+
+    print(f"\n{label}   n = {int(res.nobs)}   R-squared = {res.rsquared:.3f}")
+    print(f"Cumulative response to a 1 point rise in unemployment: "
+          f"{cum:.3f} pp (SE {se:.3f}, p = {p:.4f})")
+    print(pd.DataFrame({
+        "coef": res.params[regressors],
+        "p-value": res.pvalues[regressors],
+    }).round(4).to_string())
+
+
+cumulative_response(lagged, "Full sample, 1954 onward")
+cumulative_response(lagged.loc[:"1979-12-31"], "Pre-1980")
+cumulative_response(lagged.loc["1980-01-01":], "Post-1980")
+
+# %% [markdown]
+# ## Reading section 4
+#
+# - The cumulative response is the total widening in the spread after a sustained one-point rise in
+#   unemployment, spread over the following twelve months.
+# - For a two-point scenario, multiply the cumulative response by two, using the post-1980 figure
+#   as the baseline and the pre-1980 figure as a severe sensitivity.
+# - Individual lag coefficients are unstable because adjacent unemployment lags move together.
+#   Interpret the sum, not the separate lags.
