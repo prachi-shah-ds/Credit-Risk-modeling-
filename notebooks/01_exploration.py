@@ -171,3 +171,48 @@ cumulative_response(lagged.loc["1980-01-01":], "Post-1980")
 #   as the baseline and the pre-1980 figure as a severe sensitivity.
 # - Individual lag coefficients are unstable because adjacent unemployment lags move together.
 #   Interpret the sum, not the separate lags.
+
+# %% [markdown]
+# ## 5. Historical episodes: spread widening in recessions
+#
+# For each NBER recession, the script measures how far the Baa spread widened from the
+# month before the recession began to its peak during the recession. These episodes give
+# the severe scenarios, because a linear model understates widening in a financial crisis.
+#
+# Widening is measured on the spread over the 20-year Treasury (`spread_baa`).
+
+# %%
+episodes = []
+for start, end in RECESSIONS:
+    start_ts, end_ts = pd.Timestamp(start), pd.Timestamp(end)
+    pre = panel.loc[:start_ts - pd.DateOffset(months=1), "spread_baa"].dropna()
+    window = panel.loc[start_ts:end_ts, "spread_baa"].dropna()
+    unrate_pre = panel.loc[:start_ts - pd.DateOffset(months=1), "UNRATE"].dropna()
+    unrate_peak = panel.loc[start_ts:end_ts, "UNRATE"].dropna()
+    if pre.empty or window.empty:
+        continue
+    episodes.append({
+        "recession_start": start_ts.strftime("%Y-%m"),
+        "pre_spread": pre.iloc[-1],
+        "peak_spread": window.max(),
+        "widening_pp": window.max() - pre.iloc[-1],
+        "unrate_change_pp": (unrate_peak.max() - unrate_pre.iloc[-1]) if not unrate_peak.empty and not unrate_pre.empty else float("nan"),
+    })
+
+episodes_table = pd.DataFrame(episodes)
+episodes_table["widening_per_point_unemployment"] = (
+    episodes_table["widening_pp"] / episodes_table["unrate_change_pp"]
+)
+print("\nSpread widening in each recession (Baa over 20-year Treasury):")
+print(episodes_table.round(3).to_string(index=False))
+
+episodes_table.to_csv(ROOT / "reports" / "tables" / "recession_episodes.csv", index=False)
+
+# %% [markdown]
+# ## Reading section 5
+#
+# - `widening_pp` is the crisis-scale spread move used for the severe scenario.
+# - `unrate_change_pp` shows how much unemployment rose in the same episode. Recessions with
+#   a large rise in unemployment and a small spread move are informative about the linear model.
+# - Episodes before 1980 may reflect different market structure and inflation conditions, so
+#   compare them with the post-1980 episodes before choosing the severe case.
