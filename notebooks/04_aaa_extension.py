@@ -12,6 +12,9 @@ Assumptions
 - LGD is shared by both bands (45%), as in notebooks/03_expected_loss.py.
 - Episode ratios for Aaa come from only seven recessions, and Aaa spreads are small, so the
   Aaa ratios are noisy. Read them as indicative.
+- The Aaa mild scenario is not estimated directly: the Aaa distributed-lag response is not
+  significant. It is the Baa mild change scaled by the ratio of the median Aaa and Baa episode
+  widening per point, with the confidence interval scaled the same way.
 
 Run from the project root: python notebooks/04_aaa_extension.py
 Requires data/processed/monthly_panel.csv.
@@ -122,8 +125,15 @@ baa_base = baa_spread.iloc[-1]
 aaa_base = aaa_spread.iloc[-1]
 base_date = aaa_spread.index[-1].date()
 
-aaa_mild = aaa_post["cum"] * UNRATE_SHOCK
-aaa_mild_half = Z_95 * aaa_post["se"] * UNRATE_SHOCK
+baa_post = cumulative_response(panel["spread_baa"], panel["UNRATE"], start="1980-01-01")
+baa_episodes = episode_table(panel["spread_baa"], panel["UNRATE"])
+baa_mild = baa_post["cum"] * UNRATE_SHOCK
+baa_mild_half = Z_95 * baa_post["se"] * UNRATE_SHOCK
+
+# Aaa mild: Baa mild scaled by the ratio of median episode widening, Aaa to Baa
+aaa_to_baa_ratio = aaa_episodes["widening_per_point"].median() / baa_episodes["widening_per_point"].median()
+aaa_mild = aaa_to_baa_ratio * baa_mild
+aaa_mild_half = aaa_to_baa_ratio * baa_mild_half
 aaa_moderate = aaa_episodes["widening_per_point"].median() * UNRATE_SHOCK
 aaa_severe = aaa_episodes["widening_per_point"].max() * UNRATE_SHOCK
 
@@ -140,11 +150,9 @@ print(aaa_scenarios.round(3).to_string(index=False))
 
 # %%
 # Baa scenario changes: same definitions as notebooks/02_stress_test.py, recomputed from the panel
-baa_post = cumulative_response(panel["spread_baa"], panel["UNRATE"], start="1980-01-01")
-baa_episodes = episode_table(panel["spread_baa"], panel["UNRATE"])
 baa_changes = {
     "baseline": 0.0,
-    "mild": baa_post["cum"] * UNRATE_SHOCK,
+    "mild": baa_mild,
     "moderate": baa_episodes["widening_per_point"].median() * UNRATE_SHOCK,
     "severe": baa_episodes["widening_per_point"].max() * UNRATE_SHOCK,
 }
