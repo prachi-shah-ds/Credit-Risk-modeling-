@@ -12,6 +12,8 @@
 4. Under a two-point unemployment rise, the Baa spread widens by 0.20 pp (mild), 0.77 pp (moderate) and 1.42 pp (severe). The Aaa spread widens by 0.08, 0.32 and 0.41 pp.
 5. On a 50% Aaa and 50% Baa portfolio, expected loss per 100 of notional rises from 0.915 at baseline to 1.054, 1.459 and 1.832 across the three scenarios.
 6. Spread-implied expected loss is about ten times the expected loss implied by realised Baa default rates. The difference is mainly the credit risk premium.
+7. The upper tail of 12-month spread changes is about twice the median response. The two-point 95th percentile is 0.59 pp, which lies below the episode-based severe scenario of 1.42 pp, so the severe case describes a rare outcome.
+8. The Baa spread predicts recessions starting within twelve months. Out of sample, the spread alone achieves an AUC of 0.71 on data from 1990 onward.
 
 ---
 
@@ -49,6 +51,8 @@ The ICE BofA series give five rating bands but only about three years of history
 **Distributed-lag level model.** The Baa spread level is regressed on unemployment at lags 0 to 12 months. The cumulative response is the sum of the lag coefficients, tested with a linear restriction. Standard errors use Newey-West with 24 lags. Because spread levels are highly persistent, the estimates describe average dynamics and are not forecasts.
 
 **Recession episodes.** For each NBER recession, the widening is the difference between the in-recession peak spread and the spread in the month before the recession. Widening per point is that difference divided by the rise in unemployment over the same window. Episodes with an unemployment rise under 0.5 pp are excluded in the Aaa extension because the ratio becomes unstable.
+
+**Tail and early-warning models.** Quantile regression estimates the response of 12-month spread changes to 12-month unemployment changes at several quantiles. A moving-block bootstrap with block length 12 gives the intervals, because 12-month changes overlap. A probit model estimates the probability that a recession starts within twelve months, using Newey-West standard errors with 12 lags for the same reason. Out-of-sample performance is measured by the area under the ROC curve (AUC), with training before 1990 and testing from 1990.
 
 **Stress scenarios.** Three scenarios apply a two-point rise in unemployment:
 
@@ -149,6 +153,45 @@ No sample shows a significant response. The post-1980 estimate is negative, whic
 
 Aaa widening is positive in all seven recessions. The median widening per point is 0.158, roughly 0.41 times the Baa median of 0.386. The Aaa mild scenario is therefore derived by scaling the Baa mild change by this ratio. The episode ratios come from seven recessions and are noisy, so the Aaa scenarios should be read as indicative.
 
+### 4.5 Tail response to unemployment
+
+**Table 12. Quantile regression of 12-month spread change on 12-month unemployment change (sample 1954 to 2026, n = 870)**
+
+| Quantile | Slope (pp per point) | 90% interval | Two-point shock (pp) |
+|---|---|---|---|
+| 5th | 0.147 | −0.154 to 0.236 | 0.29 |
+| 25th | 0.127 | 0.094 to 0.211 | 0.26 |
+| Median | 0.136 | 0.100 to 0.264 | 0.27 |
+| 90th | 0.271 | 0.176 to 0.374 | 0.54 |
+| 95th | 0.294 | 0.200 to 0.358 | 0.59 |
+
+The OLS mean response over the same window is 0.167 pp per point, slightly above the median, which is consistent with a right-skewed distribution of spread changes. The median of 0.136 is close to the full-sample cumulative response of 0.150 pp in Table 4, which supports the central estimate.
+
+The 90th and 95th percentiles are about twice the median. Their intervals overlap with the median interval, so the difference is suggestive rather than established. The two-point 95th percentile of 0.59 pp lies between the mild and moderate Baa scenarios. The episode-based severe scenario of 1.42 pp lies well beyond it, so the severe case describes a rare outcome, and the report presents it on that basis.
+
+The 5th percentile exceeds the 25th, which cannot hold for a well-behaved conditional quantile function. The lower-tail estimates are therefore too imprecise to use.
+
+### 4.6 Early warning
+
+**Table 13. Probit model: recession starting within twelve months (Newey-West standard errors, 12 lags)**
+
+| Model | Variable | Coefficient | z | p-value |
+|---|---|---|---|---|
+| Spread only, 1953 onward | Baa spread | 0.649 | 3.24 | 0.001 |
+| Spread and slope, 1976 onward | Baa spread | 1.233 | 4.94 | < 0.001 |
+| Spread and slope, 1976 onward | 10-year minus 2-year slope | −1.040 | −4.40 | < 0.001 |
+
+Both variables carry the expected signs. A wider spread and a flatter slope raise the probability of a recession within the following year. The coefficients remain significant after the correction for overlapping labels.
+
+**Table 14. Discrimination of the probit models (AUC, where 0.5 is no information and 1.0 is perfect)**
+
+| Model | In-sample AUC | Training months | Test months | Out-of-sample AUC | Test base rate | Pseudo R² |
+|---|---|---|---|---|---|---|
+| Spread only, 1953 onward | 0.686 | 441 | 431 | 0.706 | 0.181 | 0.088 |
+| Spread and slope, 1976 onward | 0.860 | 163 | 431 | 0.748 | 0.181 | 0.320 |
+
+An out-of-sample AUC of 0.71 means that a month preceding a recession has a higher spread than a month that does not about 71% of the time. The spread-and-slope model reaches 0.75 out of sample, but it is trained on only 163 months, and its in-sample AUC of 0.86 suggests that the estimate is unstable. The spread-only result rests on more training data and is the more reliable of the two. The test period contains three recessions, so the out-of-sample figures rest on few events.
+
 ---
 
 ## 5. Stress scenarios
@@ -213,6 +256,8 @@ The LGD of 0.624 comes from Moody's issuer-weighted senior unsecured recovery ra
 - **Persistence.** Spread levels are highly persistent, so the distributed-lag estimates describe average dynamics and are not forecasts.
 - **Portfolio assumptions.** The 50/50 weights between Aaa and Baa are an assumption. The expected-loss mapping treats the spread as a risk-neutral default measure, so it is an upper bound on the default probability.
 - **Secondary default-rate source.** The 1920 to 2023 Baa default rate comes from a secondary summary of Moody's 2023 study and should be checked against the original before citation.
+- **Early-warning sample.** The probit uses a 12-month horizon and a single recession indicator. Its out-of-sample test covers three recessions, so the AUC values are indicative rather than precise.
+- **Tail estimates.** Quantile estimates describe 12-month windows and do not capture the timing of unemployment rises within those windows. The lower-tail estimates are unreliable.
 - **Data terms.** Moody's and ICE BofA series are subject to FRED's redistribution terms. The repository stores code and documentation, not the raw series.
 
 ---
@@ -228,6 +273,7 @@ python notebooks/01_exploration.py
 python notebooks/02_stress_test.py
 python notebooks/03_expected_loss.py
 python notebooks/04_aaa_extension.py
+python notebooks/05_tails_and_early_warning.py
 ```
 
 Dependencies are listed in `requirements.txt`. The scripts are written as jupytext-style cell files, so they can run from the command line or be opened in an editor that supports cell markers.
