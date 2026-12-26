@@ -2,7 +2,7 @@
 
 **Question.** How do US corporate bond spreads respond to changes in unemployment, and how large a widening should a downturn scenario assume?
 
-**Status.** Exploratory analysis, two-point stress test and expected-loss comparison complete. Multi-band portfolio and LGD estimation are not yet started.
+**Status.** Exploratory analysis, two-point stress test, Aaa extension and two-band expected-loss portfolio complete. LGD estimation is not yet started.
 
 ## Data
 
@@ -17,6 +17,7 @@ All data is public and free. Sources and series identifiers are listed in `DATA.
 5. **Recession episodes.** For each NBER recession, the spread widening is measured from the month before the recession to the in-recession peak, and divided by the unemployment rise.
 6. **Stress test.** Three scenarios apply a two-point rise in unemployment to the latest Baa spread (`notebooks/02_stress_test.py`).
 7. **Expected loss.** A sample Baa portfolio of notional 100 with LGD 45%. The implied PD is the spread divided by LGD, and expected loss is PD × LGD × EAD (`notebooks/03_expected_loss.py`). Historical Baa one-year default rates are shown alongside for comparison.
+8. **Aaa extension and two-band portfolio.** The Aaa spread is run through the same distributed-lag and episode steps. The Aaa regression response is not significant, so the Aaa mild scenario is the Baa mild change scaled by the ratio of median episode widening (Aaa to Baa). The portfolio is 50% Aaa and 50% Baa, with the weights set as an assumption (`notebooks/04_aaa_extension.py`).
 
 ## Results
 
@@ -57,6 +58,17 @@ All data is public and free. Sources and series identifiers are listed in `DATA.
 | Moderate | 4.25% | 1.91 | +0.77 |
 | Severe | 5.69% | 2.56 | +1.42 |
 
+**Aaa extension.** The Aaa distributed-lag response to unemployment is not significant in any sample (post-1980 cumulative response −0.007 pp, p = 0.81). Aaa widening is positive in all seven recessions, from 0.08 to 0.21 pp per point of unemployment, with a median of 0.158.
+
+| Scenario | Aaa spread change | Aaa spread | Baa spread change | Portfolio expected loss (per 100) | Increase |
+|---|---|---|---|---|---|
+| Baseline | — | 0.69 pp | — | 0.915 | — |
+| Mild | +0.08 pp (95% CI 0.03 to 0.14) | 0.77 pp | +0.20 pp | 1.054 | +0.139 |
+| Moderate | +0.32 pp | 1.01 pp | +0.77 pp | 1.459 | +0.544 |
+| Severe | +0.41 pp | 1.10 pp | +1.42 pp | 1.832 | +0.917 |
+
+The portfolio is 50% Aaa and 50% Baa. The blend softens each scenario because Aaa widens less than Baa.
+
 **Historical comparison.** Moody's mean one-year default rate for Baa issuers was 0.18% over 1970 to 2006, giving an expected loss of 0.081 per 100. The longer 1920 to 2023 rate of 0.26% gives 0.117, but its source needs checking. The implied baseline of 1.14 is about 14 times the 1970 to 2006 figure. Most of the gap is the credit risk premium, not expected defaults. The stress increases are measured against the implied baseline and apply to the spread, so they hold regardless of which default rate is used.
 
 ## Reproduce
@@ -70,6 +82,7 @@ python src/build_monthly_panel.py
 python notebooks/01_exploration.py
 python notebooks/02_stress_test.py
 python notebooks/03_expected_loss.py
+python notebooks/04_aaa_extension.py
 ```
 
 On Windows, use `py` in place of `python` if the Microsoft Store alias is in the way, and run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once if PowerShell blocks the activation script. Close each plot window to let the script continue.
@@ -78,7 +91,7 @@ On Windows, use `py` in place of `python` if the Microsoft Store alias is in the
 
 ```
 src/            data retrieval and panel construction
-notebooks/      exploration (01) and stress test (02), as jupytext-style scripts
+notebooks/      exploration (01), stress test (02), expected loss (03) and Aaa extension (04), as jupytext-style scripts
 data/raw/       downloaded source files (regenerated, not edited)
 data/processed/ cleaned monthly panel
 reports/        figures and tables
@@ -94,6 +107,7 @@ reports/        figures and tables
 - The linear response is estimated from history and may understate widening during a crisis.
 - ICE BofA index data covers only about three years under FRED's current terms, so it is not used in the stress test.
 - Moody's and ICE series are subject to FRED redistribution terms; see `DATA.md`.
-- Expected loss uses a single rating band (Baa), a fixed 45% LGD assumption, and an implied PD that includes the risk premium. It is an upper bound, not a forecast of defaults.
+- Expected loss uses two rating bands (Aaa and Baa) with assumed 50/50 weights, a fixed 45% LGD, and an implied PD that includes the risk premium. It is an upper bound, not a forecast of defaults.
+- The Aaa mild scenario is derived from the Baa response, not estimated directly, because the Aaa regression is not significant. The Aaa episode ratios come from only seven recessions and are noisy.
 - The 1920 to 2023 default rate comes from a secondary summary of Moody's study and should be checked before citation.
 - The sample period and the stress scenarios are chosen by the analyst and should be read as illustrative.
