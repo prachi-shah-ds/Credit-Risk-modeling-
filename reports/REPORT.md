@@ -101,6 +101,8 @@ The same-month coefficient is the largest single term, at 0.297 over the full sa
 
 **Figure 2** (`reports/figures/unemployment_and_slope.png`) shows the unemployment rate and the 10-year minus 2-year slope over the same period.
 
+![Figure 2. Unemployment rate and 10-year minus 2-year Treasury slope, with NBER recessions shaded](reports/figures/unemployment_and_slope.png)
+
 ### 4.3 Recession episodes
 
 **Table 5. Baa spread widening in each recession**
