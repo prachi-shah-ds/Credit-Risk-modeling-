@@ -10,7 +10,7 @@ import requests
 
 SERIES = [
     "BAMLC0A0CM", "BAMLC0A1CAAA", "BAMLC0A2CAA", "BAMLC0A3CA", "BAMLC0A4CBBB",
-    "BAMLH0A0HYM2", "BAMLH0A3HYC", "DGS10", "DGS2", "UNRATE",
+    "BAMLH0A0HYM2", "BAMLH0A3HYC", "DGS10", "DGS2", "UNRATE", "DAAA", "DBAA", "AAA", "BAA",
 ]
 BASE_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
