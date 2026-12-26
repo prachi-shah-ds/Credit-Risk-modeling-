@@ -10,6 +10,8 @@ Method
 3. Monthly series are kept as published, indexed to month-end.
 4. Main spreads are the Moody's corporate yield minus the 20-year Treasury (GS20).
    GS20 is used because Moody's yields refer to bonds with 20 or more years to maturity.
+   GS20 has a break from 1987 to 1993; that window is filled from the 10-year spread
+   with an offset estimated on overlapping months, and flagged in bridged_flag.
    Spreads over the 10-year Treasury (DGS10) are kept as a robustness check.
 5. The modelling panel stops at MODEL_END, because December 2026 is a partial month
    for the daily series and the monthly series end in November.
@@ -51,19 +53,46 @@ def to_month_end(series: pd.Series, daily: bool) -> pd.Series:
     return monthly
 
 
+GS20_BREAK_START = pd.Timestamp("1987-01-31")
+GS20_BREAK_END = pd.Timestamp("1993-09-30")
+
+
+def bridge(main: pd.Series, fallback: pd.Series) -> tuple:
+    """Fill the GS20 break with the fallback spread, shifted by the average gap.
+
+    The offset is the mean of (main minus fallback) over months outside the break
+    where both are observed. Returns the filled series and the offset.
+    """
+    in_break = (main.index >= GS20_BREAK_START) & (main.index <= GS20_BREAK_END)
+    both = main.notna() & fallback.notna() & ~in_break
+    offset = float((main[both] - fallback[both]).mean())
+    filled = main.copy()
+    filled[in_break] = fallback[in_break] + offset
+    return filled, offset
+
+
 def build_panel() -> pd.DataFrame:
     frames = [to_month_end(read_fred(sid), daily=True) for sid in DAILY]
     frames += [to_month_end(read_fred(sid), daily=False) for sid in MONTHLY]
     panel = pd.concat(frames, axis=1).sort_index()
     panel = panel.loc[panel.index >= "1919-01-31"]
 
-    # Main spreads: Moody's yield minus 20-year Treasury (maturity-matched)
-    panel["spread_aaa"] = panel["AAA"] - panel["GS20"]
-    panel["spread_baa"] = panel["BAA"] - panel["GS20"]
-
     # Robustness: same yields minus 10-year Treasury
     panel["spread_aaa_10y"] = panel["AAA"] - panel["DGS10"]
     panel["spread_baa_10y"] = panel["BAA"] - panel["DGS10"]
+
+    # Main spreads: Moody's yield minus 20-year Treasury (maturity-matched).
+    # GS20 has a break from January 1987 to September 1993. Inside that window the
+    # 10-year spread is used, shifted by the average 20-year minus 10-year difference
+    # in the months where both are observed, so the level stays comparable.
+    panel["spread_aaa_raw"] = panel["AAA"] - panel["GS20"]
+    panel["spread_baa_raw"] = panel["BAA"] - panel["GS20"]
+    panel["spread_aaa"], aaa_offset = bridge(panel["spread_aaa_raw"], panel["spread_aaa_10y"])
+    panel["spread_baa"], baa_offset = bridge(panel["spread_baa_raw"], panel["spread_baa_10y"])
+    panel["bridged_flag"] = panel["spread_baa_raw"].isna() & panel["spread_baa"].notna()
+    print(f"\nBridge offset (20-year minus 10-year, percentage points): "
+          f"Aaa {aaa_offset:.3f}, Baa {baa_offset:.3f}")
+    print(f"Months bridged in the GS20 break: {int(panel['bridged_flag'].sum())}")
 
     # Rating-band spreads from ICE (recent window only, daily-based monthly average)
     panel["spread_bbb_ice"] = panel["BAMLC0A4CBBB"] - panel["DGS10"]
