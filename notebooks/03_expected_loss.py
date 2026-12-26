@@ -4,7 +4,7 @@
 Method
 - Portfolio: one rating band (Moody's Baa), notional 100 per unit of exposure. The stress
   coefficients were estimated on the Baa spread, so other bands need their own estimates.
-- LGD: a fixed assumption (senior unsecured), not estimated from the data.
+- LGD: Moody's long-run senior unsecured figure (0.624), see DATA.md.
 - PD: implied from the spread, PD = spread / LGD. Spreads include a risk premium, so this
   is a risk-neutral upper bound on default probability, not a forecast of defaults.
 - Historical PD: Moody's average one-year Baa default rates (DATA.md), shown alongside for
@@ -26,7 +26,7 @@ STRESS = ROOT / "reports" / "tables" / "stress_test.csv"
 OUT = ROOT / "reports" / "tables" / "expected_loss.csv"
 
 EAD = 100.0   # exposure per unit of notional
-LGD = 0.45    # loss given default, assumption
+LGD = 0.624   # Moody's constant LGD, 1 minus issuer-weighted senior unsecured recovery (DATA.md)
 
 # Historical Baa one-year default rates, issuer-weighted (see DATA.md)
 HIST_PD_PRIMARY = 0.0018   # Moody's, 1970 to 2006 mean

@@ -1,0 +1,5 @@
+scenario,aaa_change_pp,aaa_spread_pp,ci_low_pp,ci_high_pp
+baseline,0.0,0.69,,
+mild,0.0808,0.7708,0.0259,0.1356
+moderate,0.3158,1.0058,,
+severe,0.4125,1.1025,,
