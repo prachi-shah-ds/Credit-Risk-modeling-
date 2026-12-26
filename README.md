@@ -2,7 +2,7 @@
 
 **Question.** How do US corporate bond spreads respond to changes in unemployment, and how large a widening should a downturn scenario assume?
 
-**Status.** Exploratory analysis and two-point stress test complete. Expected-loss calculation on a sample portfolio is not yet started.
+**Status.** Exploratory analysis, two-point stress test and expected-loss comparison complete. Multi-band portfolio and LGD estimation are not yet started.
 
 ## Data
 
@@ -16,6 +16,7 @@ All data is public and free. Sources and series identifiers are listed in `DATA.
 4. **Distributed-lag levels.** The Baa spread level is regressed on unemployment lags 0 to 12, with Newey-West standard errors using 24 lags. The cumulative response is the sum of the lag coefficients.
 5. **Recession episodes.** For each NBER recession, the spread widening is measured from the month before the recession to the in-recession peak, and divided by the unemployment rise.
 6. **Stress test.** Three scenarios apply a two-point rise in unemployment to the latest Baa spread (`notebooks/02_stress_test.py`).
+7. **Expected loss.** A sample Baa portfolio of notional 100 with LGD 45%. The implied PD is the spread divided by LGD, and expected loss is PD × LGD × EAD (`notebooks/03_expected_loss.py`). Historical Baa one-year default rates are shown alongside for comparison.
 
 ## Results
 
@@ -47,6 +48,17 @@ All data is public and free. Sources and series identifiers are listed in `DATA.
 | Moderate | Median episode ratio | +0.77 pp | 1.91 pp |
 | Severe | 2007 episode ratio | +1.42 pp | 2.56 pp |
 
+**Expected loss** per 100 of notional, Baa portfolio, LGD 45%:
+
+| Scenario | Implied PD | Expected loss | Increase over baseline |
+|---|---|---|---|
+| Baseline | 2.53% | 1.14 | — |
+| Mild | 2.97% | 1.34 | +0.20 |
+| Moderate | 4.25% | 1.91 | +0.77 |
+| Severe | 5.69% | 2.56 | +1.42 |
+
+**Historical comparison.** Moody's mean one-year default rate for Baa issuers was 0.18% over 1970 to 2006, giving an expected loss of 0.081 per 100. The longer 1920 to 2023 rate of 0.26% gives 0.117, but its source needs checking. The implied baseline of 1.14 is about 14 times the 1970 to 2006 figure. Most of the gap is the credit risk premium, not expected defaults. The stress increases are measured against the implied baseline and apply to the spread, so they hold regardless of which default rate is used.
+
 ## Reproduce
 
 ```bash
@@ -57,6 +69,7 @@ python src/fetch_fred.py
 python src/build_monthly_panel.py
 python notebooks/01_exploration.py
 python notebooks/02_stress_test.py
+python notebooks/03_expected_loss.py
 ```
 
 On Windows, use `py` in place of `python` if the Microsoft Store alias is in the way, and run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once if PowerShell blocks the activation script. Close each plot window to let the script continue.
@@ -81,4 +94,6 @@ reports/        figures and tables
 - The linear response is estimated from history and may understate widening during a crisis.
 - ICE BofA index data covers only about three years under FRED's current terms, so it is not used in the stress test.
 - Moody's and ICE series are subject to FRED redistribution terms; see `DATA.md`.
+- Expected loss uses a single rating band (Baa), a fixed 45% LGD assumption, and an implied PD that includes the risk premium. It is an upper bound, not a forecast of defaults.
+- The 1920 to 2023 default rate comes from a secondary summary of Moody's study and should be checked before citation.
 - The sample period and the stress scenarios are chosen by the analyst and should be read as illustrative.
