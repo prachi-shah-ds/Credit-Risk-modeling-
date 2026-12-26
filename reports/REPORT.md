@@ -14,6 +14,7 @@
 6. Spread-implied expected loss is about ten times the expected loss implied by realised Baa default rates. The difference is mainly the credit risk premium.
 7. The upper tail of 12-month spread changes is about twice the median response. The two-point 95th percentile is 0.59 pp, which lies below the episode-based severe scenario of 1.42 pp, so the severe case describes a rare outcome.
 8. The Baa spread predicts recessions starting within twelve months. Out of sample, the spread alone achieves an AUC of 0.71 on data from 1990 onward.
+9. Robustness checks show that the moderate scenario is stable, at 0.74 to 0.91 pp. The mild scenario ranges from 0.12 to 0.24 pp, and the severe scenario depends on the 2007 episode, falling to 1.04 pp without it.
 
 ---
 
@@ -76,7 +77,7 @@ The ICE BofA series give five rating bands but only about three years of history
 | Pre-1980 | 320 | 0.137 | 3.14 | 0.002 | 0.050 |
 | Post-1980 | 561 | 0.036 | 2.62 | 0.009 | 0.010 |
 
-The coefficient is largest before 1980, at 0.137 pp per point of unemployment. It falls to 0.036 after 1980. The fit is weak in every sample, so unemployment changes explain little of the monthly variation in spreads.
+The coefficient is largest before 1980, at 0.137 pp per point of unemployment. It falls to 0.036 after 1980. The fit is weak in every sample, so unemployment changes explain little of the monthly variation in spreads. The full-sample coefficient is sensitive to the 2020 episode, which rises to 0.123 when that episode is excluded (Table 15), so its significance should be read with caution.
 
 **Table 3. Model B: adds the lagged slope (1976 onward, n = 603, R² = 0.021)**
 
@@ -192,6 +193,29 @@ Both variables carry the expected signs. A wider spread and a flatter slope rais
 
 An out-of-sample AUC of 0.71 means that a month preceding a recession has a higher spread than a month that does not about 71% of the time. The spread-and-slope model reaches 0.75 out of sample, but it is trained on only 163 months, and its in-sample AUC of 0.86 suggests that the estimate is unstable. The spread-only result rests on more training data and is the more reliable of the two. The test period contains three recessions, so the out-of-sample figures rest on few events.
 
+### 4.7 Robustness
+
+**Table 15. Robustness of the headline inputs (Baa spread unless stated)**
+
+| Variant | Cumulative, full (pp) | Cumulative, post-1980 (pp) | Model A (pp per point) | Median episode ratio | Largest episode ratio | Mild (pp) | Moderate (pp) | Severe (pp) |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 0.150 | 0.099 | 0.047 | 0.386 | 0.710 | 0.198 | 0.773 | 1.421 |
+| Excluding 2020 episode | 0.165 | 0.118 | 0.123 | 0.398 | 0.710 | 0.236 | 0.797 | 1.421 |
+| Excluding bridged window (1987 to 1993) | 0.151 | 0.099 | 0.047 | 0.381 | 0.710 | 0.198 | 0.762 | 1.421 |
+| Ten-year benchmark | 0.172 | 0.117 | 0.051 | 0.453 | 0.784 | 0.233 | 0.907 | 1.568 |
+| Excluding 2007 episode | 0.150 | 0.099 | 0.047 | 0.369 | 0.522 | 0.198 | 0.738 | 1.044 |
+| Six-month lags | 0.164 | 0.121 | 0.047 | 0.386 | 0.710 | 0.242 | 0.773 | 1.421 |
+| Eighteen-month lags | 0.149 | 0.098 | 0.047 | 0.386 | 0.710 | 0.196 | 0.773 | 1.421 |
+| Sample from 1990 | 0.062 | n/a | 0.047 | 0.386 | 0.710 | 0.123 | 0.773 | 1.421 |
+
+The moderate scenario is the most stable of the three. Across the eight variants, its two-point change ranges from 0.74 to 0.91 pp. The ten-year benchmark gives the highest value, because its median episode ratio is 0.453 rather than 0.386. Excluding the 2007 episode gives the lowest value.
+
+The mild scenario ranges from 0.12 to 0.24 pp. Two choices move it most. Excluding 2020 raises it to 0.24 pp, because the 2020 episode combines a very large unemployment rise with a small spread widening. Starting the sample in 1990 lowers it to 0.12 pp, which suggests that the spread response weakened after the early 1990s. The mild scenario is therefore more uncertain than the central figure of 0.20 pp implies.
+
+The severe scenario depends on a single episode. Without 2007, the largest widening per point falls from 0.710 to 0.522, and the severe change falls from 1.42 to 1.04 pp. The ten-year benchmark gives 1.57 pp. The range of 1.04 to 1.57 pp should be presented as a function of the 2007 episode.
+
+The full-sample monthly coefficient in Model A is sensitive to 2020. Excluding that episode raises it from 0.047 to 0.123 pp per point, and the post-1980 cumulative response rises from 0.099 to 0.118 pp. The bridge has little influence: excluding 1987 to 1993 changes the moderate scenario by about 0.01 pp. Lag length changes the post-1980 response by no more than 0.02 pp.
+
 ---
 
 ## 5. Stress scenarios
@@ -207,7 +231,7 @@ An out-of-sample AUC of 0.71 means that a month preceding a recession has a high
 
 The Baa scenarios come from `notebooks/02_stress_test.py`, and the Aaa scenarios come from `notebooks/04_aaa_extension.py`. The moderate and severe rows have no interval because the episode ratios have no standard error in this analysis.
 
-The three scenarios are built from different kinds of evidence. The mild case reflects average behaviour over the post-1980 period. The moderate case reflects a typical recession. The severe case reflects the most damaging episode in the sample. Each is a linear extrapolation from history and assumes that spreads respond to unemployment in the same way at the current spread level.
+The three scenarios are built from different kinds of evidence. The mild case reflects average behaviour over the post-1980 period. The moderate case reflects a typical recession. The severe case reflects the most damaging episode in the sample, 2007, and Section 4.7 shows that it depends on that episode. Each is a linear extrapolation from history and assumes that spreads respond to unemployment in the same way at the current spread level.
 
 ---
 
@@ -250,7 +274,7 @@ The LGD of 0.624 comes from Moody's issuer-weighted senior unsecured recovery ra
 
 - **Index spreads.** The analysis uses index-level Moody's yields. It does not describe the risk of individual issuers, and it does not capture issuer-specific events.
 - **Maturity mismatch and the GS20 bridge.** Moody's yields refer to long-dated bonds, and the 20-year Treasury is the closest benchmark. Between 1987 and 1993 the bridge uses a constant offset estimated from other months. If the curve shape changed materially in that window, the bridged values are less precise. The 1990 episode depends on the bridge.
-- **Few recessions.** Seven episodes are too few for a precise estimate of crisis behaviour. The severe scenario rests on one episode.
+- **Few recessions.** Seven episodes are too few for a precise estimate of crisis behaviour. The severe scenario rests on one episode: without 2007 it falls to 1.04 pp, and the mild scenario falls to 0.12 pp when the sample starts in 1990.
 - **Linearity.** The response is estimated with linear models. The 2007 episode suggests that widening accelerates in severe stress, so the linear scenarios may understate a crisis.
 - **Weak monthly fit.** The R² in the monthly change models is below 0.05. Unemployment explains little of the month-to-month variation in spreads.
 - **Persistence.** Spread levels are highly persistent, so the distributed-lag estimates describe average dynamics and are not forecasts.
@@ -274,6 +298,7 @@ python notebooks/02_stress_test.py
 python notebooks/03_expected_loss.py
 python notebooks/04_aaa_extension.py
 python notebooks/05_tails_and_early_warning.py
+python notebooks/06_robustness.py
 ```
 
 Dependencies are listed in `requirements.txt`. The scripts are written as jupytext-style cell files, so they can run from the command line or be opened in an editor that supports cell markers.
