@@ -14,8 +14,8 @@ Coverage dates are the first and last observations in the downloaded files, as r
 | BAMLH0A0HYM2 | ICE BofA US High Yield OAS | Daily | Rolling 3 years (FRED limit) |
 | BAMLH0A3HYC | ICE BofA CCC and Lower US High Yield OAS | Daily | Rolling 3 years (FRED limit) |
 | DGS10 | 10-year Treasury constant maturity yield | Daily | 1962-01-02 to 2026-12-22 |
-| DGS2 | 2-year Treasury constant maturity yield | Daily | Check after download |
-| UNRATE | Unemployment rate | Monthly | Check after download (from 1948) |
+| DGS2 | 2-year Treasury constant maturity yield | Daily | 1976-06-01 to 2026-12-22 |
+| UNRATE | Unemployment rate | Monthly | 1948-01-01 to 2026-11-01 |
 | DAAA | Moody's Seasoned Aaa corporate bond yield | Daily | 1983-01-03 to 2026-12-23 |
 | DBAA | Moody's Seasoned Baa corporate bond yield | Daily | 1986-01-02 to 2026-12-23 |
 | AAA | Moody's Seasoned Aaa corporate bond yield | Monthly | 1919-01-01 to 2026-11-01 |
