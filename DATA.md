@@ -2,21 +2,28 @@
 
 All series are retrieved from FRED (Federal Reserve Bank of St. Louis) through its public CSV download endpoint. No API key is required.
 
-| Series ID | Description | Frequency |
-|---|---|---|
-| BAMLC0A0CM | ICE BofA US Corporate Index OAS | Daily |
-| BAMLC0A1CAAA | ICE BofA AAA US Corporate OAS | Daily |
-| BAMLC0A2CAA | ICE BofA AA US Corporate OAS | Daily |
-| BAMLC0A3CA | ICE BofA A US Corporate OAS | Daily |
-| BAMLC0A4CBBB | ICE BofA BBB US Corporate OAS | Daily |
-| BAMLH0A0HYM2 | ICE BofA US High Yield OAS | Daily |
-| BAMLH0A3HYC | ICE BofA CCC and Lower US High Yield OAS | Daily |
-| DGS10 | 10-year Treasury constant maturity yield | Daily |
-| DGS2 | 2-year Treasury constant maturity yield | Daily |
-| UNRATE | Unemployment rate | Monthly |
+Coverage dates are the first and last observations in the downloaded files, as recorded on 26 December 2026.
+
+| Series ID | Description | Frequency | Coverage |
+|---|---|---|---|
+| BAMLC0A0CM | ICE BofA US Corporate Index OAS | Daily | Rolling 3 years (FRED limit) |
+| BAMLC0A1CAAA | ICE BofA AAA US Corporate OAS | Daily | Rolling 3 years (FRED limit) |
+| BAMLC0A2CAA | ICE BofA AA US Corporate OAS | Daily | Rolling 3 years (FRED limit) |
+| BAMLC0A3CA | ICE BofA A US Corporate OAS | Daily | Rolling 3 years (FRED limit) |
+| BAMLC0A4CBBB | ICE BofA BBB US Corporate OAS | Daily | 2023-12-26 to 2026-12-23 |
+| BAMLH0A0HYM2 | ICE BofA US High Yield OAS | Daily | Rolling 3 years (FRED limit) |
+| BAMLH0A3HYC | ICE BofA CCC and Lower US High Yield OAS | Daily | Rolling 3 years (FRED limit) |
+| DGS10 | 10-year Treasury constant maturity yield | Daily | 1962-01-02 to 2026-12-22 |
+| DGS2 | 2-year Treasury constant maturity yield | Daily | 1976-06-01 to 2026-12-22 |
+| UNRATE | Unemployment rate | Monthly | 1948-01-01 to 2026-11-01 |
+| DAAA | Moody's Seasoned Aaa corporate bond yield | Daily | 1983-01-03 to 2026-12-23 |
+| DBAA | Moody's Seasoned Baa corporate bond yield | Daily | 1986-01-02 to 2026-12-23 |
+| AAA | Moody's Seasoned Aaa corporate bond yield | Monthly | 1919-01-01 to 2026-11-01 |
+| BAA | Moody's Seasoned Baa corporate bond yield | Monthly | 1919-01-01 to 2026-11-01 |
+| GS20 | 20-year Treasury constant maturity yield | Monthly | 1953-04-01 to 2025-12-01 (FRED table; confirm after download) |
+
+**Why two sources for spreads.** The ICE BofA series give five rating bands but only about three years of history on FRED. The Moody's series give two rating bands (Aaa and Baa) and cover several decades, including the 2008 and 2020 downturns. The stress test relies on the Moody's series for its long history, and uses the ICE series as a recent check.
 
 **Retrieval date:** recorded in each run of `src/fetch_fred.py` (see `data/raw/retrieval_log.txt`).
 
-**Terms of use:** FRED data is free for research use. ICE BofA index data is subject to FRED's redistribution terms, so check FRED's current terms before republishing the raw series. The repository stores code, not the raw files.
-
-**Licence check:** confirm the ICE series terms on the FRED series page before publishing, since index licensing can differ from the general FRED terms.
+**Terms of use:** FRED data is free for research use. ICE BofA and Moody's data are subject to FRED's redistribution terms, so check the terms on each series page before republishing raw series. The repository stores code, not the raw files.
