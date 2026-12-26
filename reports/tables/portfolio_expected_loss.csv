@@ -1,0 +1,5 @@
+scenario,aaa_spread_pp,baa_spread_pp,el_aaa_per_100,el_baa_per_100,el_portfolio_per_100,el_increase_per_100
+baseline,0.69,1.14,0.69,1.14,0.915,0.0
+mild,0.7708,1.3376,0.7708,1.3376,1.0542,0.1392
+moderate,1.0058,1.9126,1.0058,1.9126,1.4592,0.5442
+severe,1.1025,2.5608,1.1025,2.5608,1.8317,0.9167
