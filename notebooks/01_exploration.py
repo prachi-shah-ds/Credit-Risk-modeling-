@@ -1,0 +1,116 @@
+# %% [markdown]
+# # Exploration: corporate spreads and macro conditions
+#
+# Purpose: show how Moody's corporate spreads move over time and with unemployment
+# and the yield slope, then estimate the sensitivities used in the stress test.
+#
+# Run from the project root after `python src/build_monthly_panel.py`:
+#     python notebooks/01_exploration.py
+#
+# Standard errors are Newey-West (HAC, 12 lags) because monthly changes in spreads
+# are autocorrelated. Ordinary standard errors would overstate significance.
+
+# %%
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import statsmodels.api as sm
+
+ROOT = Path(__file__).resolve().parents[1]
+PANEL = ROOT / "data" / "processed" / "monthly_panel.csv"
+FIGURES = ROOT / "reports" / "figures"
+FIGURES.mkdir(parents=True, exist_ok=True)
+
+panel = pd.read_csv(PANEL, index_col="month_end", parse_dates=True)
+
+# NBER recession dates (peak month to trough month), from the NBER business cycle chronology
+RECESSIONS = [
+    ("1973-11-30", "1975-03-31"),
+    ("1980-01-31", "1980-07-31"),
+    ("1981-07-31", "1982-11-30"),
+    ("1990-07-31", "1991-03-31"),
+    ("2001-03-31", "2001-11-30"),
+    ("2007-12-31", "2009-06-30"),
+    ("2020-02-29", "2020-04-30"),
+]
+
+# %% [markdown]
+# ## 1. Spreads over time, with recessions shaded
+
+# %%
+fig, ax = plt.subplots(figsize=(10, 4.5))
+ax.plot(panel.index, panel["spread_aaa"], label="Aaa minus 20-year Treasury", lw=1.2)
+ax.plot(panel.index, panel["spread_baa"], label="Baa minus 20-year Treasury", lw=1.2)
+for start, end in RECESSIONS:
+    ax.axvspan(pd.Timestamp(start), pd.Timestamp(end), color="grey", alpha=0.2)
+ax.set_ylabel("Spread (percentage points)")
+ax.set_title("Moody's corporate spreads over the 20-year Treasury, monthly, 1953 to 2026")
+ax.legend(loc="upper left")
+fig.tight_layout()
+fig.savefig(FIGURES / "spreads_over_time.png", dpi=150)
+plt.show()
+
+# %% [markdown]
+# ## 2. Unemployment and the yield slope
+
+# %%
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+ax1.plot(panel.index, panel["UNRATE"], color="tab:red", lw=1.2)
+ax1.set_ylabel("Unemployment (%)")
+ax1.set_title("Unemployment rate and 10-year minus 2-year Treasury slope")
+ax2.plot(panel.index, panel["slope_10y_2y"], color="tab:green", lw=1.2)
+ax2.axhline(0, color="black", lw=0.8)
+ax2.set_ylabel("Slope (percentage points)")
+for ax in (ax1, ax2):
+    for start, end in RECESSIONS:
+        ax.axvspan(pd.Timestamp(start), pd.Timestamp(end), color="grey", alpha=0.2)
+fig.tight_layout()
+fig.savefig(FIGURES / "unemployment_and_slope.png", dpi=150)
+plt.show()
+
+# %% [markdown]
+# ## 3. Sensitivity of spread changes to macro conditions
+#
+# Model A: change in the Baa spread on the change in unemployment (sample from 1953).
+# Model B: adds the lagged slope (sample from 1976, when the 2-year yield starts).
+# Each model is estimated on the full sample and on the pre-1980 and post-1980 subsamples.
+
+# %%
+changes = pd.DataFrame({
+    "d_baa": panel["spread_baa"].diff(),
+    "d_unrate": panel["UNRATE"].diff(),
+    "slope_lag": panel["slope_10y_2y"].shift(1),
+})
+
+
+def fit(data: pd.DataFrame, regressors: list, label: str) -> None:
+    sample = data.dropna(subset=["d_baa"] + regressors)
+    X = sm.add_constant(sample[regressors])
+    result = sm.OLS(sample["d_baa"], X).fit(cov_type="HAC", cov_kwds={"maxlags": 12})
+    print(f"\n{label}   n = {int(result.nobs)}   R-squared = {result.rsquared:.3f}")
+    table = pd.DataFrame({
+        "coef": result.params,
+        "t (HAC)": result.tvalues,
+        "p-value": result.pvalues,
+    })
+    print(table.round(4).to_string())
+
+
+print("Model A: change in Baa spread on change in unemployment")
+fit(changes, ["d_unrate"], "Full sample, 1953 onward")
+fit(changes.loc[:"1979-12-31"], ["d_unrate"], "Pre-1980")
+fit(changes.loc["1980-01-01":], ["d_unrate"], "Post-1980")
+
+print("\nModel B: adds the lagged slope (from 1976)")
+fit(changes.loc["1976-07-01":], ["d_unrate", "slope_lag"], "Full sample, 1976 onward")
+
+# %% [markdown]
+# ## Reading the output
+#
+# - A positive coefficient on `d_unrate` means spreads widen when unemployment rises.
+#   This is the sensitivity the stress test needs.
+# - A negative coefficient on `slope_lag` means spreads widen when the curve is flatter or inverted.
+# - Compare the pre-1980 and post-1980 coefficients. If they differ widely, the stress
+#   test should not assume one sensitivity for every period.
+# - The pre-1980 sample in Model B is not estimated, because the slope data begins in 1976.
