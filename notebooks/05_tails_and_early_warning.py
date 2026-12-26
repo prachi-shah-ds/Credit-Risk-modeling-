@@ -121,8 +121,9 @@ def auc(scores: np.ndarray, labels: np.ndarray) -> float:
 
 
 def fit_probit(df: pd.DataFrame, cols: list):
+    # Newey-West standard errors: the 12-month forward labels overlap, so adjacent months are correlated
     X = sm.add_constant(df[cols])
-    return sm.Probit(df["y"], X).fit(disp=0)
+    return sm.Probit(df["y"], X).fit(disp=0, cov_type="HAC", cov_kwds={"maxlags": HORIZON})
 
 
 probit_rows = []
