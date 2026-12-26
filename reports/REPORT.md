@@ -15,6 +15,7 @@
 7. The upper tail of 12-month spread changes is about twice the median response. The two-point 95th percentile is 0.59 pp, which lies below the episode-based severe scenario of 1.42 pp, so the severe case describes a rare outcome.
 8. The Baa spread predicts recessions starting within twelve months. Out of sample, the spread alone achieves an AUC of 0.71 on data from 1990 onward.
 9. Robustness checks show that the moderate scenario is stable, at 0.74 to 0.91 pp. The mild scenario ranges from 0.12 to 0.24 pp, and the severe scenario depends on the 2007 episode, falling to 1.04 pp without it.
+10. The simulated 12-month distribution of portfolio expected loss shows that the moderate increase of 0.544 is exceeded in about 41% of recession-conditioned draws, and the severe increase of 0.917 in about 24%. The 95th percentile of recession-conditioned outcomes is an increase of 1.34 pp, above the severe scenario.
 
 ---
 
@@ -268,6 +269,30 @@ The spread-implied baseline is about ten times the realised expected loss. The g
 
 The LGD of 0.624 comes from Moody's issuer-weighted senior unsecured recovery rate, which the NBER internet appendix reports as one minus the average recovery between 1983 and 2015. Using a different LGD changes the implied PD and the ratio in Table 11, but not the expected-loss increases in Tables 8 and 9.
 
+### 6.1 Simulated loss distribution
+
+The simulation draws 12-month spread changes from history, and it preserves the joint behaviour of the two bands and their residuals. It is run twice: once over all historical windows, and once over windows with an unemployment rise of at least 2 pp.
+
+**Table 16. Portfolio expected loss per 100 of notional, 12-month horizon (baseline 0.915)**
+
+| Sample | Mean | Median | 95th percentile | 99th percentile | Expected shortfall (95%) |
+|---|---|---|---|---|---|
+| Unconditional | 0.936 | 0.905 | 1.695 | 2.125 | 1.968 |
+| Recession-conditioned | 1.333 | 1.125 | 2.255 | 2.975 | 2.655 |
+
+Expressed as increases over the baseline, the recession-conditioned median is 0.21 pp, the 95th percentile is 1.34 pp, and the expected shortfall is 1.74 pp. The unconditional 95th percentile is 0.78 pp.
+
+**Table 17. Probability that the portfolio increase exceeds the scenario increases**
+
+| Sample | Above moderate (+0.544) | Above severe (+0.917) |
+|---|---|---|
+| Unconditional | 9.8% | 2.9% |
+| Recession-conditioned | 40.6% | 24.3% |
+
+The point scenarios and the simulation answer different questions. The scenarios are mean responses with no noise around them. The simulation adds the residual variation in spreads that the regression does not explain, so its outcomes spread out around the scenario values. The moderate increase lies above the median of recession-conditioned outcomes, and the severe increase is exceeded in about a quarter of those outcomes. The severe scenario should therefore be read as a bad recession rather than an extreme case. The extreme tail of recession outcomes lies beyond it, at the 95th percentile.
+
+The tail estimates rest on few independent episodes. The recession-conditioned windows overlap heavily, and they may include unemployment rises from recessions before 1973 that the episode table does not contain, because that table follows the NBER dates used in the scripts. The 95th and 99th percentiles are therefore uncertain, and the linear model is assumed to hold at the high spread levels seen in those windows.
+
 ---
 
 ## 7. Limitations
@@ -282,6 +307,7 @@ The LGD of 0.624 comes from Moody's issuer-weighted senior unsecured recovery ra
 - **Secondary default-rate source.** The 1920 to 2023 Baa default rate comes from a secondary summary of Moody's 2023 study and should be checked against the original before citation.
 - **Early-warning sample.** The probit uses a 12-month horizon and a single recession indicator. Its out-of-sample test covers three recessions, so the AUC values are indicative rather than precise.
 - **Tail estimates.** Quantile estimates describe 12-month windows and do not capture the timing of unemployment rises within those windows. The lower-tail estimates are unreliable.
+- **Simulation.** The distribution resamples a small number of heavily overlapping historical windows. The linear residual structure and the assumption that the historical relationship holds at the current spread level are both strong, so the percentiles should be read as indicative.
 - **Data terms.** Moody's and ICE BofA series are subject to FRED's redistribution terms. The repository stores code and documentation, not the raw series.
 
 ---
@@ -299,6 +325,7 @@ python notebooks/03_expected_loss.py
 python notebooks/04_aaa_extension.py
 python notebooks/05_tails_and_early_warning.py
 python notebooks/06_robustness.py
+python notebooks/07_loss_distribution.py
 ```
 
 Dependencies are listed in `requirements.txt`. The scripts are written as jupytext-style cell files, so they can run from the command line or be opened in an editor that supports cell markers.
